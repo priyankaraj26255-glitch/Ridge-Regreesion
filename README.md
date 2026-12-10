@@ -1,71 +1,31 @@
-# Regularized Regression with Hyperparameter Tuning
+Regularized Regression Using Ridge Regression
+Introduction
 
-A simple scikit-learn project that fits **Ridge regression**, tunes `alpha` with cross-validation, and compares it against ordinary **LinearRegression**.
+In this project, I used Ridge Regression to predict disease progression using the Diabetes dataset from Scikit-learn. The main goal is to understand how regularization works and how the alpha value affects model performance.
 
-- **Dataset:** sklearn Diabetes (442 samples, 10 features) — built in, no download needed
-- **Task:** predict disease progression (regression)
+I also compared Ridge Regression with Linear Regression to see which model performs better.
 
-## Project Structure
+Dataset Details
+Dataset: Diabetes (Scikit-learn)
+Total samples: 442
+Features: 10
+Problem type: Regression
+Target: Disease progression
+Project Steps
+Load Dataset: Loaded the Diabetes dataset and split it into 80% training data and 20% testing data.
+Train Ridge Model: Tested 13 different alpha values using Ridge Regression.
+Hyperparameter Tuning: Used GridSearchCV with 5-fold cross-validation to find the best alpha.
+Model Comparison: Compared Ridge Regression and Linear Regression using R², RMSE, and MAE.
+Save Results: Saved the graphs, result files, and final trained model in the outputs folder.
+Results
+Model	R² Score	RMSE	MAE
+Linear Regression	0.4526	53.85	42.79
+Ridge Regression	0.4599	53.49	42.95
 
-```
-ridge_regression_project/
-├── README.md
-├── requirements.txt
-├── src/
-│   └── train.py              # full pipeline (all 5 steps)
-└── outputs/                  # generated after running
-    ├── alpha_sweep.csv       # train/test R² for each alpha
-    ├── comparison.csv        # Linear vs Ridge test metrics
-    ├── results.md            # auto-generated results report
-    ├── alpha_vs_r2.png       # alpha vs R² plot
-    ├── coefficients.png      # coefficient comparison plot
-    └── final_ridge_model.joblib
-```
+Best alpha value: 31.62
 
-## Setup & Run
+Conclusion
 
-```bash
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python src/train.py
-```
+From this project, I found that Ridge Regression performed slightly better than Linear Regression in terms of R² score and RMSE. However, its MAE was slightly higher.
 
-## Implementation Steps
-
-| # | Step | How it's done |
-|---|------|---------------|
-| 1 | Load dataset and split data | `load_diabetes`, 80/20 `train_test_split` (random_state=42) |
-| 2 | Fit Ridge with different alpha values | 13 alphas from 1e-3 to 1e3 (`np.logspace`), with `StandardScaler` in a Pipeline |
-| 3 | Select best alpha via cross-validation | `GridSearchCV`, 5-fold, scoring = negative RMSE |
-| 4 | Compare with ordinary LinearRegression | Same pipeline, test-set R², RMSE, MAE |
-| 5 | Document results and save final model | `results.md`, plots, `joblib.dump` of the best model |
-
-## Results (test set)
-
-| Model | R² | RMSE | MAE |
-|-------|-----|------|-----|
-| LinearRegression | 0.4526 | 53.85 | 42.79 |
-| Ridge (alpha ≈ 31.6) | 0.4599 | 53.49 | 42.95 |
-
-Best alpha from 5-fold CV: **31.62**.
-
-**Takeaway:** Ridge gives a small improvement in R² and RMSE over plain LinearRegression. The dataset is small and low-dimensional, so the gain is modest. Regularization matters more when features are many or correlated. MAE is marginally higher for Ridge, so the gain is not uniform across metrics.
-
-## Use the Saved Model
-
-```python
-import joblib
-from sklearn.datasets import load_diabetes
-
-model = joblib.load("outputs/final_ridge_model.joblib")
-X, _ = load_diabetes(return_X_y=True, as_frame=True)
-print(model.predict(X.head()))
-```
-
-The scaler is part of the saved pipeline, so raw features can be passed directly.
-
-## Notes
-
-- Features are standardized before Ridge, because the L2 penalty is scale-sensitive.
-- Scaling is fit inside the pipeline, so there is no data leakage during cross-validation.
+This project helped me understand the importance of regularization, feature scaling, and hyperparameter tuning in machine learning. Overall, Ridge Regression gave a small improvement in model performance on this dataset.
